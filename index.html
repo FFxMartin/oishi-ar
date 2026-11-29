@@ -440,89 +440,82 @@
   </main>
 
   <script>
-    const mascot = document.getElementById("mascot");
-    const arButton = document.getElementById("ar-button");
+    
+const mascot = document.getElementById("mascot");
+const arButton = document.getElementById("ar-button");
+const arAudio = document.getElementById("ar-audio");
 
-    let selectedAnimation = null;
-    let modelReady = false;
+let selectedAnimation = null;
+let modelReady = false;
 
-    // Đọc danh sách animation khi GLB tải xong
-    mascot.addEventListener("load", () => {
-      modelReady = true;
+// Đọc animation khi model tải xong
+mascot.addEventListener("load", () => {
+  modelReady = true;
 
-      const animations = mascot.availableAnimations || [];
+  const animations = mascot.availableAnimations || [];
 
-      console.log("Danh sách animation:", animations);
+  console.log("Danh sách animation:", animations);
 
-      if (animations.length === 0) {
-        console.warn("Model GLB không chứa animation!");
-        return;
-      }
+  if (animations.length > 0) {
+    selectedAnimation = animations.includes("mixamo.com")
+      ? "mixamo.com"
+      : animations[0];
 
-      // Ưu tiên animation có tên mixamo.com
-      selectedAnimation = animations.includes("mixamo.com")
-        ? "mixamo.com"
-        : animations[0];
+    mascot.animationName = selectedAnimation;
+    mascot.autoplay = true;
+  }
+});
 
-      mascot.animationName = selectedAnimation;
-      mascot.autoplay = true;
+// Xử lý lỗi tải model
+mascot.addEventListener("error", (event) => {
+  console.error("Lỗi tải model:", event);
+});
 
-      console.log("Animation được chọn:", selectedAnimation);
-    });
+// Nút mở AR
+arButton.addEventListener("click", async () => {
 
-    // Bắt lỗi khi tải model
-    mascot.addEventListener("error", (event) => {
-      console.error("Lỗi tải model:", event);
-      alert("Không thể tải model 3D. Vui lòng kiểm tra đường dẫn file GLB.");
-    });
+  if (!modelReady) {
+    alert("Model 3D đang tải. Vui lòng đợi một chút!");
+    return;
+  }
 
-    // Nút mở AR
-    arButton.addEventListener("click", async () => {
+  if (!mascot.canActivateAR) {
+    alert("Thiết bị hoặc trình duyệt chưa hỗ trợ AR.");
+    return;
+  }
 
-      // Kiểm tra model đã tải xong chưa
-      if (!modelReady) {
-        alert("Model 3D đang tải. Vui lòng đợi một chút rồi thử lại.");
-        return;
-      }
+  // Thiết lập animation
+  if (selectedAnimation) {
+    mascot.animationName = selectedAnimation;
+    mascot.autoplay = true;
+    mascot.loop = true;
+    mascot.play();
+  }
 
-      // Kiểm tra thiết bị có hỗ trợ AR không
-      if (!mascot.canActivateAR) {
-        alert(
-          "Thiết bị hoặc trình duyệt chưa hỗ trợ AR. " +
-          "Vui lòng thử trên điện thoại tương thích."
-        );
-        return;
-      }
+  // Phát nhạc MP3 và lặp lại
+  arAudio.currentTime = 0;
 
-      // Chọn animation nếu chưa được thiết lập
-      if (!selectedAnimation) {
-        const animations = mascot.availableAnimations || [];
+  try {
+    await arAudio.play();
+  } catch (error) {
+    console.warn("Không thể phát nhạc:", error);
+  }
 
-        if (animations.length > 0) {
-          selectedAnimation = animations.includes("mixamo.com")
-            ? "mixamo.com"
-            : animations[0];
+  // Mở AR
+  try {
+    await mascot.activateAR();
+  } catch (error) {
+    console.error("Không thể kích hoạt AR:", error);
 
-          mascot.animationName = selectedAnimation;
-        }
-      }
+    // Dừng nhạc nếu không mở được AR
+    arAudio.pause();
+    arAudio.currentTime = 0;
 
-      // Phát animation trên model-viewer
-      if (selectedAnimation) {
-        mascot.autoplay = true;
-        mascot.loop = true;
-        mascot.play();
-      }
+    alert("Không thể mở AR. Vui lòng thử lại.");
+  }
 
-      // Mở trải nghiệm AR
-      try {
-        await mascot.activateAR();
-      } catch (error) {
-        console.error("Không thể kích hoạt AR:", error);
-        alert("Không thể mở AR. Vui lòng kiểm tra quyền camera và thử lại.");
-      }
+});
 
-    });
   </script>
  <audio
   id="ar-audio"
