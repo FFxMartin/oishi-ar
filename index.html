@@ -303,10 +303,25 @@
       <!-- Model 3D ẩn, dùng để kích hoạt AR.
            Lưu ý: model-viewer chỉ đọc .glb/.gltf (không đọc .fbx),
            và nên đặt tên file không có dấu cách. -->
-      <model-viewer id="mascot" src="./assets/RumbaDancing.glb" ios-src="./assets/RumbaDancing.usdz"
-        alt="Oishi mascot 3D" ar ar-modes="webxr scene-viewer quick-look" autoplay animation-name="mixamo.com"
-        shadow-intensity="1" exposure="1.05" ar-scale="auto" ar-placement="floor">
-      </model-viewer>
+      <model-viewer
+    id="mascot"
+    src="./assets/RumbaDancing.glb"
+    ios-src="./assets/RumbaDancing.usdz"
+    alt="Oishi mascot 3D"
+
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+
+    autoplay
+    animation-name="mixamo.com"
+    loop
+
+    animation-crossfade-duration="250"
+    shadow-intensity="1"
+    exposure="1.05"
+    ar-scale="auto"
+    ar-placement="floor">
+</model-viewer>
 
       <!-- GIF trong suốt: dùng thẻ <img>, không phải <video> -->
       <img class="preview-gif" src="./assets/oishi.gif" width="528" height="560"
@@ -348,14 +363,75 @@
 
   <script>
     const mascot = document.getElementById("mascot");
-    document.getElementById("ar-button").addEventListener("click", () => {
-      if (!mascot.canActivateAR) {
-        alert("Thiết bị hoặc trình duyệt hiện tại chưa hỗ trợ AR. Hãy thử mở trang trên thiết bị di động tương thích.");
-        return;
-      }
-      mascot.activateAR(); // gọi trực tiếp từ thao tác bấm của người dùng
+    const arButton = document.getElementById("ar-button");
+
+    let selectedAnimation = null;
+
+    // Đọc danh sách animation từ file GLB
+    mascot.addEventListener("load", () => {
+
+        const animations = mascot.availableAnimations || [];
+
+        console.log("Danh sách animation:", animations);
+
+        if (animations.length === 0) {
+            console.warn("Model GLB không chứa animation!");
+            return;
+        }
+
+        // Ưu tiên animation Mixamo
+        selectedAnimation = animations.includes("mixamo.com")
+            ? "mixamo.com"
+            : animations[0];
+
+        // Chọn animation
+        mascot.animationName = selectedAnimation;
+
+        // Thiết lập lặp liên tục
+        mascot.loop = true;
+
+        console.log("Animation được chọn:", selectedAnimation);
     });
-  </script>
+
+    // Kiểm tra lỗi tải model
+    mascot.addEventListener("error", (event) => {
+        console.error("Lỗi tải model:", event);
+    });
+
+    // Nút mở AR
+    arButton.addEventListener("click", async () => {
+
+        if (!mascot.canActivateAR) {
+            alert(
+                "Thiết bị hoặc trình duyệt chưa hỗ trợ AR. " +
+                "Vui lòng thử trên điện thoại tương thích."
+            );
+            return;
+        }
+
+        // Kiểm tra animation trước khi mở AR
+        if (!selectedAnimation) {
+            const animations = mascot.availableAnimations || [];
+
+            if (animations.length > 0) {
+                selectedAnimation = animations.includes("mixamo.com")
+                    ? "mixamo.com"
+                    : animations[0];
+
+                mascot.animationName = selectedAnimation;
+            }
+        }
+
+        // Phát animation
+        if (selectedAnimation) {
+            mascot.loop = true;
+            mascot.play();
+        }
+
+        // Kích hoạt AR
+        await mascot.activateAR();
+    });
+</script>
 </body>
 
 </html>
