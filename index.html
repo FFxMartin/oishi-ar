@@ -1,18 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi">
-
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#a90d16" />
   <title>Oishi AR - Gọi Lộc Vui Xuân</title>
-
-
   <!-- Tải GIF sớm để hiện nhanh hơn -->
   <link rel="preload" as="image" href="./assets/oishi.gif" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-
 
   <style>
     :root {
@@ -22,11 +17,7 @@
       --cream: #fff8e6;
       --gold-btn: linear-gradient(180deg, #fff0a3, #ffd65b 58%, #f5b839);
     }
-
-
     * { box-sizing: border-box; }
-
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -38,15 +29,11 @@
         linear-gradient(155deg, #c91621, #a50913 70%, #78070e);
       overflow-x: hidden;
     }
-
-
     .wrap {
       width: min(100%, 1000px);
       margin: 0 auto;
       padding: 24px 24px 30px;
     }
-
-
     /* HEADER */
     .top-ornament {
       color: var(--gold);
@@ -54,8 +41,6 @@
       letter-spacing: 9px;
       margin: 0 auto 10px;
     }
-
-
     .eyebrow {
       display: inline-block;
       padding: 7px 16px;
@@ -67,8 +52,6 @@
       letter-spacing: 2px;
       margin-bottom: 8px;
     }
-
-
     h1 {
       margin: 0;
       font-size: clamp(38px, 7vw, 64px);
@@ -77,16 +60,12 @@
       letter-spacing: -1.5px;
       text-shadow: 0 4px 0 rgba(104, 0, 0, 0.3);
     }
-
-
     .subtitle {
       margin: 12px 0 18px;
       font-size: clamp(15px, 2.5vw, 21px);
       font-weight: 700;
       line-height: 1.5;
     }
-
-
     .spring-badge {
       display: inline-flex;
       align-items: center;
@@ -103,11 +82,7 @@
       font-weight: 900;
       letter-spacing: 0.5px;
     }
-
-
     .spring-badge span { color: #c31920; }
-
-
     /* KHUNG MASCOT */
     .viewer-container {
       position: relative;
@@ -125,8 +100,6 @@
         inset 0 0 0 5px rgba(255, 255, 255, 0.035),
         0 15px 35px rgba(70, 0, 0, 0.23);
     }
-
-
     .viewer-container::before,
     .viewer-container::after {
       content: "✿";
@@ -137,12 +110,8 @@
       pointer-events: none;
       opacity: 0.9;
     }
-
-
     .viewer-container::before { top: 16px; left: 20px; }
     .viewer-container::after { right: 20px; bottom: 16px; }
-
-
     /* Model 3D: ẩn, chỉ dùng để kích hoạt AR */
     #mascot,
     .preview-gif {
@@ -152,15 +121,11 @@
       height: 100%;
       pointer-events: none;
     }
-
-
     #mascot {
       z-index: 1;
       opacity: 0;
       background: transparent;
     }
-
-
     /* GIF mascot hiển thị trên website */
     .preview-gif {
       z-index: 2;
@@ -168,8 +133,6 @@
       object-fit: contain;
       object-position: center;
     }
-
-
     /* CTA MỞ AR */
     .ar-cta {
       display: inline-flex;
@@ -191,24 +154,16 @@
       cursor: pointer;
       transition: transform 0.2s, filter 0.2s;
     }
-
-
     .ar-cta:hover { filter: brightness(1.07); transform: translateY(-2px); }
     .ar-cta:active { transform: translateY(2px); }
     .ar-cta:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-
-
     .cta-icon { font-size: 25px; }
-
-
     .tagline {
       margin: 19px 0 26px;
       color: var(--cream);
       font-size: clamp(14px, 2vw, 18px);
       line-height: 1.5;
     }
-
-
     /* BA BƯỚC HƯỚNG DẪN */
     .steps {
       display: grid;
@@ -216,17 +171,11 @@
       gap: 12px;
       margin: 12px 0 28px;
     }
-
-
     .step {
       padding: 15px 8px;
       border-right: 1px solid rgba(255, 215, 92, 0.45);
     }
-
-
     .step:last-child { border-right: 0; }
-
-
     .step-icon {
       display: flex;
       align-items: center;
@@ -239,24 +188,18 @@
       color: var(--gold-light);
       font-size: 27px;
     }
-
-
     .step-title {
       margin: 0 0 5px;
       color: var(--gold-light);
       font-size: 14px;
       font-weight: 800;
     }
-
-
     .step-description {
       margin: 0;
       color: rgba(255, 255, 255, 0.85);
       font-size: 12px;
       line-height: 1.5;
     }
-
-
     /* FOOTER */
     .footer {
       display: flex;
@@ -269,8 +212,6 @@
       font-weight: 800;
       letter-spacing: 2px;
     }
-
-
     .footer::before,
     .footer::after {
       content: "";
@@ -278,24 +219,18 @@
       height: 1px;
       background: var(--gold);
     }
-
-
     .footer-flower {
       margin-top: 12px;
       color: var(--gold);
       font-size: 19px;
       letter-spacing: 12px;
     }
-
-
     /* MOBILE */
     @media (max-width: 600px) {
       .wrap { padding: 20px 16px 24px; }
       .top-ornament { margin-bottom: 8px; }
       .subtitle { margin: 10px 0 14px; }
       .spring-badge { margin-bottom: 18px; padding: 10px 13px; }
-
-
       .viewer-container {
         height: 56vh;
         min-height: 360px;
@@ -303,30 +238,20 @@
         border-radius: 22px;
         background: linear-gradient(180deg, #e91e32, #a90016);
       }
-
-
       .ar-cta { min-height: 60px; margin-top: 23px; font-size: 17px; }
-
-
       .steps { gap: 3px; }
       .step { padding: 12px 4px; }
       .step-icon { width: 48px; height: 48px; font-size: 23px; }
       .step-title { font-size: 12px; }
       .step-description { font-size: 11px; }
     }
-
-
     @media (prefers-reduced-motion: reduce) {
       .ar-cta { transition: none; }
     }
   </style>
 </head>
-
-
 <body>
   <main class="wrap">
-
-
     <header>
       <div class="top-ornament" aria-hidden="true">── ❀ ──</div>
       <div class="eyebrow">XUÂN SUM VẦY • LỘC ĐONG ĐẦY</div>
@@ -336,8 +261,6 @@
         <span>✿</span> TẾT RỘN RÀNG · LỘC NGẬP TRÀN <span>✿</span>
       </div>
     </header>
-
-
     <section class="viewer-container" aria-label="Mascot Oishi chuyển động">
       <!-- Model 3D ẩn, dùng để kích hoạt AR.
            Lưu ý: model-viewer chỉ đọc .glb/.gltf (không đọc .fbx),
@@ -346,24 +269,16 @@
         alt="Oishi mascot 3D" ar ar-modes="webxr scene-viewer quick-look" autoplay animation-name="mixamo.com"
         shadow-intensity="1" exposure="1.05" ar-scale="auto" ar-placement="floor">
       </model-viewer>
-
-
       <!-- GIF trong suốt: dùng thẻ <img>, không phải <video> -->
       <img class="preview-gif" src="./assets/oishi.gif" width="528" height="560"
         alt="Mascot Oishi chào đón mùa Tết" decoding="async" />
     </section>
-
-
     <button type="button" class="ar-cta" id="ar-button">
       <span class="cta-icon" aria-hidden="true">📷</span>
       <span>XEM TRONG AR</span>
       <span aria-hidden="true">✦</span>
     </button>
-
-
     <p class="tagline">Đưa mascot Oishi vào không gian Tết của bạn</p>
-
-
     <section class="steps" aria-label="Hướng dẫn trải nghiệm">
       <div class="step">
         <div class="step-icon" aria-hidden="true">📱</div>
@@ -381,29 +296,15 @@
         <p class="step-description">Tạo khoảnh khắc thật vui</p>
       </div>
     </section>
-
-
     <footer>
       <div class="footer">OISHI · TẾT VUI HẾT NẤC</div>
       <div class="footer-flower" aria-hidden="true">✿ ✦ ✿</div>
     </footer>
-
-
   </main>
-
-
   <script>
-    const mascot = document.getElementById("mascot");
-    document.getElementById("ar-button").addEventListener("click", () => {
-      if (!mascot.canActivateAR) {
-        alert("Thiết bị hoặc trình duyệt hiện tại chưa hỗ trợ AR. Hãy thử mở trang trên thiết bị di động tương thích.");
-        return;
-      }
-      mascot.activateAR(); // gọi trực tiếp từ thao tác bấm của người dùng
-    });
+document.getElementById("ar-button").addEventListener("click", () => {
+  window.location.href = "./ar-ios.html";
+});
   </script>
 </body>
-
-
 </html>
-
