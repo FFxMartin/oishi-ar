@@ -265,10 +265,26 @@
       <!-- Model 3D ẩn, dùng để kích hoạt AR.
            Lưu ý: model-viewer chỉ đọc .glb/.gltf (không đọc .fbx),
            và nên đặt tên file không có dấu cách. -->
-      <model-viewer id="mascot" src="./assets/RumbaDancing.glb" ios-src="./assets/RumbaDancing.usdz"
-        alt="Oishi mascot 3D" ar ar-modes="webxr scene-viewer quick-look" autoplay animation-name="mixamo.com"
-        shadow-intensity="1" exposure="1.05" ar-scale="auto" ar-placement="floor">
-      </model-viewer>
+      
+<model-viewer
+  id="mascot"
+  src="./assets/RumbaDancing.glb"
+  ios-src="./assets/RumbaDancing.usdz"
+  alt="Oishi mascot 3D"
+
+  ar
+  ar-modes="quick-look"
+  ar-placement="floor"
+  ar-scale="auto"
+
+  autoplay
+  animation-name="mixamo.com"
+
+  shadow-intensity="1"
+  exposure="1.05"
+>
+</model-viewer>
+
       <!-- GIF trong suốt: dùng thẻ <img>, không phải <video> -->
       <img class="preview-gif" src="./assets/oishi.gif" width="528" height="560"
         alt="Mascot Oishi chào đón mùa Tết" decoding="async" />
@@ -302,8 +318,23 @@
     </footer>
   </main>
   <script>
-document.getElementById("ar-button").addEventListener("click", () => {
-  window.location.href = "./ar-ios.html";
+const mascot = document.getElementById("mascot");
+const arButton = document.getElementById("ar-button");
+
+arButton.addEventListener("click", async () => {
+  if (!mascot.canActivateAR) {
+    alert(
+      "Thiết bị hoặc trình duyệt hiện tại chưa hỗ trợ AR. Hãy thử mở bằng Safari trên iPhone."
+    );
+    return;
+  }
+
+  try {
+    await mascot.activateAR();
+  } catch (error) {
+    console.error("AR error:", error);
+    alert("Không thể mở AR. Vui lòng thử lại.");
+  }
 });
   </script>
 </body>

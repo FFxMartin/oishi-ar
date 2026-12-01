@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Oishi AR - Check-in Tết</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px 16px 40px;
+  background: linear-gradient(150deg, #c91621, #78070e);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: #ffe38a;
+  margin-bottom: 8px;
+}
+
+.description {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.editor {
+  width: min(100%, 520px);
+  margin: auto;
+}
+
+#photo-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 419 / 383;
+  overflow: hidden;
+  background: #290508;
+  border-radius: 12px;
+  touch-action: pan-y;
+}
+
+#photo-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#photo-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.upload-label {
+  display: block;
+  margin: 20px auto;
+  padding: 15px;
+  width: 100%;
+  border: 2px dashed #ffe38a;
+  border-radius: 12px;
+  color: #ffe38a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+.control {
+  margin: 20px 0;
+  text-align: left;
+}
+
+.control label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.control input {
+  width: 100%;
+  accent-color: #ffd75c;
+}
+
+button {
+  border: none;
+  border-radius: 30px;
+  padding: 15px 22px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.primary {
+  width: 100%;
+  margin-top: 18px;
+  background: linear-gradient(#fff0a3, #ffd65b);
+  color: #921017;
+}
+
+.secondary {
+  background: transparent;
+  color: white;
+  border: 1px solid #ffe38a;
+  margin-top: 12px;
+}
+
+#message {
+  font-size: 13px;
+  color: #ffe38a;
+  margin-top: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>OISHI CHECK-IN</h1>
+
+<p class="description">
+  Lưu giữ khoảnh khắc Tết vui cùng mascot Oishi!
+  <br>
+  Tải ảnh AR của bạn để trang trí với khung Tết.
+</p>
+
+<div class="editor">
+
+  <div id="photo-stage">
+    <canvas id="photo-canvas"></canvas>
+
+    <img
+      id="photo-frame"
+      src="./assets/khung-oishi-ar.svg"
+      alt="Khung Tết Oishi"
+    >
+  </div>
+
+  <label class="upload-label" for="photo-upload">
+    ＋ CHỌN ẢNH AR CỦA BẠN
+  </label>
+
+  <input
+    type="file"
+    id="photo-upload"
+    accept="image/*"
+  >
+
+  <div class="control">
+    <label for="zoom">Kích thước ảnh</label>
+    <input
+      type="range"
+      id="zoom"
+      min="1"
+      max="2.5"
+      step="0.01"
+      value="1"
+    >
+  </div>
+
+  <div class="control">
+    <label for="position-x">Vị trí ngang</label>
+    <input
+      type="range"
+      id="position-x"
+      min="0"
+      max="100"
+      value="50"
+    >
+  </div>
+
+  <div class="control">
+    <label for="position-y">Vị trí dọc</label>
+    <input
+      type="range"
+      id="position-y"
+      min="0"
+      max="100"
+      value="50"
+    >
+  </div>
+
+  <button class="primary" id="save-button">
+    TẢI ẢNH CHECK-IN
+  </button>
+
+  <button class="secondary" id="reset-button">
+    Đặt lại vị trí
+  </button>
+
+  <p id="message">
+    Vui lòng chọn ảnh để bắt đầu.
+  </p>
+
+</div>
+
+<script>
+const upload = document.getElementById("photo-upload");
+const canvas = document.getElementById("photo-canvas");
+const ctx = canvas.getContext("2d");
+
+const frame = document.getElementById("photo-frame");
+
+const zoomInput = document.getElementById("zoom");
+const xInput = document.getElementById("position-x");
+const yInput = document.getElementById("position-y");
+
+const saveButton = document.getElementById("save-button");
+const resetButton = document.getElementById("reset-button");
+const message = document.getElementById("message");
+
+let photo = null;
+
+const OUTPUT_WIDTH = 1414;
+const OUTPUT_HEIGHT = Math.round(
+  OUTPUT_WIDTH * 383 / 419
+);
+
+canvas.width = OUTPUT_WIDTH;
+canvas.height = OUTPUT_HEIGHT;
+
+// Vẽ ảnh theo tỷ lệ, không làm méo ảnh.
+function drawCover(image) {
+  const width = canvas.width;
+  const height = canvas.height;
+
+  const zoom = Number(zoomInput.value);
+  const posX = Number(xInput.value) / 100;
+  const posY = Number(yInput.value) / 100;
+
+  const scale = Math.max(
+    width / image.width,
+    height / image.height
+  ) * zoom;
+
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+
+  const maxX = Math.max(0, drawWidth - width);
+  const maxY = Math.max(0, drawHeight - height);
+
+  const offsetX = maxX * posX;
+  const offsetY = maxY * posY;
+
+  ctx.clearRect(0, 0, width, height);
+
+  ctx.drawImage(
+    image,
+    -offsetX,
+    -offsetY,
+    drawWidth,
+    drawHeight
+  );
+}
+
+// Ghép frame lên ảnh.
+function render() {
+  if (!photo || !frame.complete || !frame.naturalWidth) {
+    return;
+  }
+
+  drawCover(photo);
+
+  ctx.drawImage(
+    frame,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+}
+
+// Tải ảnh người dùng.
+upload.addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "File không phải hình ảnh.";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const image = new Image();
+
+    image.onload = function() {
+      photo = image;
+
+      zoomInput.value = 1;
+      xInput.value = 50;
+      yInput.value = 50;
+
+      render();
+
+      message.textContent =
+        "Đã tải ảnh. Hãy điều chỉnh bố cục nếu cần.";
+    };
+
+    image.onerror = function() {
+      message.textContent = "Không đọc được ảnh.";
+    };
+
+    image.src = e.target.result;
+  };
+
+  reader.readAsDataURL(file);
+});
+
+// Điều chỉnh ảnh.
+[zoomInput, xInput, yInput].forEach(input => {
+  input.addEventListener("input", render);
+});
+
+// Frame tải xong.
+frame.addEventListener("load", render);
+
+frame.addEventListener("error", () => {
+  message.textContent =
+    "Không tải được frame. Kiểm tra thư mục assets.";
+});
+
+// Đặt lại.
+resetButton.addEventListener("click", () => {
+  zoomInput.value = 1;
+  xInput.value = 50;
+  yInput.value = 50;
+  render();
+});
+
+// Xuất ảnh.
+saveButton.addEventListener("click", async () => {
+  if (!photo) {
+    message.textContent = "Bạn cần chọn ảnh AR trước.";
+    return;
+  }
+
+  render();
+
+  canvas.toBlob(async (blob) => {
+    if (!blob) {
+      message.textContent = "Không thể tạo ảnh.";
+      return;
+    }
+
+    const file = new File(
+      [blob],
+      "Oishi-Checkin.png",
+      { type: "image/png" }
+    );
+
+    try {
+      if (
+        navigator.canShare &&
+        navigator.share &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          files: [file],
+          title: "Oishi Tết Check-in",
+          text: "Vui Tết cùng Oishi!"
+        });
+      } else {
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "Oishi-Checkin.png";
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        message.textContent =
+          "Đã xuất ảnh. Hãy lưu ảnh về thiết bị.";
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        message.textContent =
+          "Không thể chia sẻ ảnh. Hãy thử lại.";
+      }
+    }
+  }, "image/png");
+});
+</script>
+
+</body>
+</html>
