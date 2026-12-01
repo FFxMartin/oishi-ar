@@ -328,7 +328,100 @@ h4,
   font-family: 'Baloo 2', cursive;
   font-weight: 700;
 }
+/* POPUP NHẠC NỀN */
+.music-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
 
+.music-popup.show {
+  display: flex;
+}
+
+.music-popup-content {
+  width: 100%;
+  max-width: 340px;
+  padding: 30px 24px;
+  border: 1px solid var(--gold);
+  border-radius: 22px;
+  background: var(--cream);
+  color: #8b1720;
+  text-align: center;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+}
+
+.music-popup-icon {
+  margin-bottom: 8px;
+  color: #c69a3a;
+  font-size: 38px;
+}
+
+.music-popup-content h2 {
+  margin: 8px 0;
+  font-family: 'Baloo 2', cursive;
+  font-size: 26px;
+}
+
+.music-popup-content p {
+  margin: 8px 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.music-on-button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 30px;
+  background: #8b1720;
+  color: white;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.music-later-button {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: #8b1720;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* NÚT BẬT/TẮT NHẠC */
+#music-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 1000;
+  padding: 11px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(120, 7, 14, 0.92);
+  color: var(--gold-light);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#music-toggle:focus-visible,
+.music-on-button:focus-visible,
+.music-later-button:focus-visible {
+  outline: 3px solid #d6a23c;
+  outline-offset: 4px;
+}
   </style>
 </head>
 <body>
@@ -336,7 +429,7 @@ h4,
   id="oishi-music"
   src="./assets/BG_audio_iPhone.m4a"
   loop
-  preload="auto"
+  preload="metadata"
   playsinline>
 </audio>
   <main class="wrap">
@@ -467,7 +560,117 @@ document.addEventListener(
 
 // Hỗ trợ trường hợp Safari khôi phục trang
 window.addEventListener("pageshow", showCheckinPrompt);
+// ===================================
+// HỆ THỐNG NHẠC NỀN OISHI
+// ===================================
 
+const music = document.getElementById("oishi-music");
+const musicPopup = document.getElementById("music-popup");
+const musicOnButton = document.getElementById("music-on");
+const musicLaterButton = document.getElementById("music-later");
+const musicToggle = document.getElementById("music-toggle");
+
+// Cập nhật giao diện nút nhạc
+function updateMusicButton() {
+  const isPlaying = !music.paused;
+
+  musicToggle.textContent = isPlaying
+    ? "♫ TẮT NHẠC"
+    : "♫ BẬT NHẠC";
+
+  musicToggle.setAttribute(
+    "aria-label",
+    isPlaying ? "Tắt nhạc" : "Bật nhạc"
+  );
+}
+
+// Phát nhạc
+async function playOishiMusic() {
+  try {
+    await music.play();
+
+    musicPopup.classList.remove("show");
+    updateMusicButton();
+
+  } catch (error) {
+    console.warn("Không thể tự động phát nhạc:", error);
+
+    musicPopup.classList.add("show");
+    updateMusicButton();
+  }
+}
+
+// Thử autoplay khi trang được tải
+playOishiMusic();
+
+// Người dùng chủ động bật nhạc
+musicOnButton.addEventListener("click", async () => {
+  await playOishiMusic();
+});
+
+// Người dùng chọn để sau
+musicLaterButton.addEventListener("click", () => {
+  musicPopup.classList.remove("show");
+});
+
+// Nút bật/tắt nhạc
+musicToggle.addEventListener("click", async () => {
+  if (music.paused) {
+    await playOishiMusic();
+  } else {
+    music.pause();
+    updateMusicButton();
+  }
+});
+
+// Đồng bộ trạng thái khi nhạc phát hoặc dừng
+music.addEventListener("play", updateMusicButton);
+music.addEventListener("pause", updateMusicButton);
+
+// Báo lỗi nếu file nhạc không tải được
+music.addEventListener("error", () => {
+  console.error(
+    "Không thể tải file nhạc. Hãy kiểm tra đường dẫn BG_audio_iPhone.m4a"
+  );
+
+  musicPopup.classList.remove("show");
+  musicToggle.style.display = "none";
+});
   </script>
+  <!-- POPUP MỜI BẬT NHẠC -->
+<div
+  id="music-popup"
+  class="music-popup"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="music-popup-title"
+  aria-describedby="music-popup-description">
+
+  <div class="music-popup-content">
+    <div class="music-popup-icon" aria-hidden="true">♫</div>
+
+    <h2 id="music-popup-title">Tết thêm rộn ràng!</h2>
+
+    <p id="music-popup-description">
+      Bật một chút nhạc xuân để cùng Oishi tận hưởng không khí Tết nhé!
+    </p>
+
+    <button type="button" id="music-on" class="music-on-button">
+      ♫ BẬT NHẠC NGAY
+    </button>
+
+    <button type="button" id="music-later" class="music-later-button">
+      Để sau
+    </button>
+  </div>
+</div>
+
+<!-- NÚT ĐIỀU KHIỂN NHẠC -->
+<button
+  type="button"
+  id="music-toggle"
+  aria-label="Bật nhạc">
+  ♫ BẬT NHẠC
+</button>
 </body>
 </html>
