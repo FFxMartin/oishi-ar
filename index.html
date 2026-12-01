@@ -561,6 +561,8 @@ document.addEventListener(
 // Hỗ trợ trường hợp Safari khôi phục trang
 window.addEventListener("pageshow", showCheckinPrompt);
 // ===================================
+
+// ===================================
 // HỆ THỐNG NHẠC NỀN OISHI
 // ===================================
 
@@ -570,7 +572,6 @@ const musicOnButton = document.getElementById("music-on");
 const musicLaterButton = document.getElementById("music-later");
 const musicToggle = document.getElementById("music-toggle");
 
-// Cập nhật giao diện nút nhạc
 function updateMusicButton() {
   const isPlaying = !music.paused;
 
@@ -584,58 +585,73 @@ function updateMusicButton() {
   );
 }
 
-// Phát nhạc
-async function playOishiMusic() {
+// Thử autoplay khi mở website
+async function tryAutoplay() {
   try {
+    await music.play();
+    musicPopup.classList.remove("show");
+  } catch (error) {
+    console.log("Autoplay bị trình duyệt chặn:", error);
+    musicPopup.classList.add("show");
+  }
+
+  updateMusicButton();
+}
+
+// Người dùng chủ động bật nhạc
+async function enableMusic() {
+  try {
+    music.muted = false;
     await music.play();
 
     musicPopup.classList.remove("show");
     updateMusicButton();
 
   } catch (error) {
-    console.warn("Không thể tự động phát nhạc:", error);
+    console.error("Không thể phát nhạc:", error);
+
+    const description = document.getElementById(
+      "music-popup-description"
+    );
+
+    description.textContent =
+      "Chưa thể phát nhạc. Vui lòng thử lại.";
 
     musicPopup.classList.add("show");
     updateMusicButton();
   }
 }
 
-// Thử autoplay khi trang được tải
-playOishiMusic();
+// Sự kiện nút bật nhạc trong popup
+musicOnButton.addEventListener("click", enableMusic);
 
-// Người dùng chủ động bật nhạc
-musicOnButton.addEventListener("click", async () => {
-  await playOishiMusic();
-});
-
-// Người dùng chọn để sau
+// Sự kiện nút để sau
 musicLaterButton.addEventListener("click", () => {
   musicPopup.classList.remove("show");
 });
 
-// Nút bật/tắt nhạc
+// Nút bật/tắt nhạc cố định
 musicToggle.addEventListener("click", async () => {
   if (music.paused) {
-    await playOishiMusic();
+    await enableMusic();
   } else {
     music.pause();
     updateMusicButton();
   }
 });
 
-// Đồng bộ trạng thái khi nhạc phát hoặc dừng
+// Đồng bộ trạng thái
 music.addEventListener("play", updateMusicButton);
 music.addEventListener("pause", updateMusicButton);
 
-// Báo lỗi nếu file nhạc không tải được
+// Kiểm tra lỗi file âm thanh
 music.addEventListener("error", () => {
-  console.error(
-    "Không thể tải file nhạc. Hãy kiểm tra đường dẫn BG_audio_iPhone.m4a"
-  );
-
-  musicPopup.classList.remove("show");
-  musicToggle.style.display = "none";
+  console.error("Lỗi tải file âm thanh:", music.error);
 });
+
+// Khởi chạy
+tryAutoplay();
+
   </script>
   <!-- POPUP MỜI BẬT NHẠC -->
 <div
