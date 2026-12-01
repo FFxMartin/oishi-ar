@@ -40,23 +40,24 @@
 
     /* Frame Tết luôn cố định */
     #ar-frame {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 5;
-      pointer-events: none;
-      overflow: hidden;
-    }
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
 
-    #ar-frame img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: fill;
-      object-position: center;
-      pointer-events: none;
-    }
+#ar-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+}
 
     /* Hướng dẫn */
     #instruction {
@@ -166,12 +167,12 @@
 
   <!-- Frame overlay -->
   <div id="ar-frame">
-    <img
-      id="frame-image"
-      src="./assets/khung-iphone.png"
-      alt="Khung Tết Oishi"
-    />
-  </div>
+  <img
+    id="frame-image"
+    src="./assets/khung-oishi-ar.svg"
+    alt="Khung Tết Oishi"
+  />
+</div>
 
   <!-- Nút điều khiển -->
   <div id="controls">
