@@ -511,8 +511,42 @@ h4,
       <div class="footer-flower" aria-hidden="true">✿ ✦ ✿</div>
     </footer>
   </main>
-  <script>
+  
+  <!-- POPUP MỜI BẬT NHẠC -->
+<div
+  id="music-popup"
+  class="music-popup"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="music-popup-title"
+  aria-describedby="music-popup-description">
 
+  <div class="music-popup-content">
+    <div class="music-popup-icon" aria-hidden="true">♫</div>
+
+    <h2 id="music-popup-title">Tết thêm rộn ràng!</h2>
+
+    <p id="music-popup-description">
+      Bật một chút nhạc xuân để cùng Oishi tận hưởng không khí Tết nhé!
+    </p>
+
+    <button type="button" id="music-on" class="music-on-button">
+      ♫ BẬT NHẠC NGAY
+    </button>
+
+    <button type="button" id="music-later" class="music-later-button">
+      Để sau
+    </button>
+  </div>
+</div>
+
+<!-- NÚT ĐIỀU KHIỂN NHẠC -->
+<button
+  type="button"
+  id="music-toggle"
+  aria-label="Bật nhạc">
+  ♫ BẬT NHẠC
+</button>
 const mascot = document.getElementById("mascot");
 const arButton = document.getElementById("ar-button");
 const checkinPrompt = document.getElementById("checkin-prompt");
@@ -653,40 +687,6 @@ music.addEventListener("error", () => {
 tryAutoplay();
 
   </script>
-  <!-- POPUP MỜI BẬT NHẠC -->
-<div
-  id="music-popup"
-  class="music-popup"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="music-popup-title"
-  aria-describedby="music-popup-description">
 
-  <div class="music-popup-content">
-    <div class="music-popup-icon" aria-hidden="true">♫</div>
-
-    <h2 id="music-popup-title">Tết thêm rộn ràng!</h2>
-
-    <p id="music-popup-description">
-      Bật một chút nhạc xuân để cùng Oishi tận hưởng không khí Tết nhé!
-    </p>
-
-    <button type="button" id="music-on" class="music-on-button">
-      ♫ BẬT NHẠC NGAY
-    </button>
-
-    <button type="button" id="music-later" class="music-later-button">
-      Để sau
-    </button>
-  </div>
-</div>
-
-<!-- NÚT ĐIỀU KHIỂN NHẠC -->
-<button
-  type="button"
-  id="music-toggle"
-  aria-label="Bật nhạc">
-  ♫ BẬT NHẠC
-</button>
 </body>
 </html>
