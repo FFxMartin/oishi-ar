@@ -8,11 +8,14 @@
   <title>Oishi AR - Tết Đinh Mùi</title>
 
   <!-- Three.js -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <!-- Three.js -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 
-  <!-- Zappar Universal AR -->
-  <script src="https://libs.zappar.com/zappar-threejs/*/zappar-threejs.js"></script>
+<!-- GLTF Loader -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+<!-- Zappar Universal AR -->
+<script src="https://libs.zappar.com/zappar-threejs/2.4.6/zappar-threejs.js"></script>
 
   <style>
     * {
@@ -50,11 +53,11 @@
   overflow: hidden;
 }
 
-#ar-frame img {
+#frame-image {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: fill;
   object-position: center;
   pointer-events: none;
 }
@@ -218,9 +221,23 @@
 
     // Khởi tạo AR
     function initializeAR() {
-      if (!window.ZapparThree || !window.THREE) {
-        throw new Error("Không tải được thư viện AR.");
-      }
+      if (!window.THREE) {
+  throw new Error(
+    "Không tải được Three.js. Hãy kiểm tra kết nối Internet."
+  );
+}
+
+if (!window.THREE.GLTFLoader) {
+  throw new Error(
+    "Không tải được GLTFLoader."
+  );
+}
+
+if (!window.ZapparThree) {
+  throw new Error(
+    "Không tải được Zappar SDK. Hãy kiểm tra CDN."
+  );
+}
 
       if (ZapparThree.browserIncompatible()) {
         throw new Error("Trình duyệt không tương thích. Hãy mở bằng Safari.");
