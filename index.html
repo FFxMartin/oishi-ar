@@ -8,6 +8,11 @@
   <!-- Tải GIF sớm để hiện nhanh hơn -->
   <link rel="preload" as="image" href="./assets/oishi.gif" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  
+<!-- IMPORT GOOGLE FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -21,7 +26,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: Arial, sans-serif;
+      font-family: 'Be Vietnam Pro', sans-serif;
       color: #fff;
       text-align: center;
       background:
@@ -245,9 +250,85 @@
       .step-title { font-size: 12px; }
       .step-description { font-size: 11px; }
     }
+
+/* NÚT CHECK-IN */
+.checkin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 350px);
+  min-height: 54px;
+  margin: 18px auto 0;
+  padding: 14px 24px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold-light);
+  background: rgba(120, 7, 14, 0.35);
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.checkin-button:hover {
+  background: rgba(255, 215, 92, 0.15);
+}
+
+/* THÔNG BÁO SAU KHI QUAY LẠI TỪ AR */
+#checkin-prompt {
+  width: min(100%, 350px);
+  margin: 20px auto 0;
+  padding: 18px;
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  background: rgba(120, 7, 14, 0.85);
+  animation: checkinAppear 0.35s ease;
+}
+
+#checkin-prompt p {
+  margin: 0 0 12px;
+  color: var(--gold-light);
+  font-weight: bold;
+}
+
+#checkin-prompt[hidden] {
+  display: none;
+}
+
+@keyframes checkinAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
     @media (prefers-reduced-motion: reduce) {
       .ar-cta { transition: none; }
     }
+
+/* HỆ THỐNG FONT OISHI */
+body,
+button,
+input,
+textarea,
+select {
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+.ar-cta,
+.checkin-button {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 700;
+}
+
   </style>
 </head>
 <body>
@@ -289,12 +370,25 @@
       <img class="preview-gif" src="./assets/oishi.gif" width="528" height="560"
         alt="Mascot Oishi chào đón mùa Tết" decoding="async" />
     </section>
-    <button type="button" class="ar-cta" id="ar-button">
-      <span class="cta-icon" aria-hidden="true">📷</span>
-      <span>XEM TRONG AR</span>
-      <span aria-hidden="true">✦</span>
-    </button>
-    <p class="tagline">Đưa mascot Oishi vào không gian Tết của bạn</p>
+   
+<button type="button" class="ar-cta" id="ar-button">
+  <span class="cta-icon" aria-hidden="true">📷</span>
+  <span>XEM TRONG AR</span>
+  <span aria-hidden="true">✦</span>
+</button>
+
+
+<!-- THÔNG BÁO SAU KHI QUAY LẠI TỪ AR -->
+<div id="checkin-prompt" hidden>
+  <p>🎉 Tiếp tục tạo ảnh check-in của bạn!</p>
+  <a href="./checkin.html" class="checkin-button">
+    ✨ TẠO ẢNH CHECK-IN NGAY
+  </a>
+</div>
+
+
+<p class="tagline">Đưa mascot Oishi vào không gian Tết của bạn</p>
+
     <section class="steps" aria-label="Hướng dẫn trải nghiệm">
       <div class="step">
         <div class="step-icon" aria-hidden="true">📱</div>
@@ -318,8 +412,12 @@
     </footer>
   </main>
   <script>
+
 const mascot = document.getElementById("mascot");
 const arButton = document.getElementById("ar-button");
+const checkinPrompt = document.getElementById("checkin-prompt");
+
+let arWasOpened = false;
 
 arButton.addEventListener("click", async () => {
   if (!mascot.canActivateAR) {
@@ -330,12 +428,39 @@ arButton.addEventListener("click", async () => {
   }
 
   try {
+    // Đánh dấu người dùng đã bắt đầu mở AR
+    arWasOpened = true;
+
     await mascot.activateAR();
+
   } catch (error) {
     console.error("AR error:", error);
+
+    arWasOpened = false;
+
     alert("Không thể mở AR. Vui lòng thử lại.");
   }
 });
+
+// Hiện nút check-in khi người dùng quay lại Safari
+function showCheckinPrompt() {
+  if (
+    arWasOpened &&
+    document.visibilityState === "visible"
+  ) {
+    checkinPrompt.hidden = false;
+    arWasOpened = false;
+  }
+}
+
+document.addEventListener(
+  "visibilitychange",
+  showCheckinPrompt
+);
+
+// Hỗ trợ trường hợp Safari khôi phục trang
+window.addEventListener("pageshow", showCheckinPrompt);
+
   </script>
 </body>
 </html>
