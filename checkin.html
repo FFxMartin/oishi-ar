@@ -1,95 +1,73 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-<!-- IMPORT GOOGLE FONTS -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<title>Oishi AR - Check-in Tết</title>
+<title>Oishi Tết Check-in</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  min-height: 100vh;
   min-height: 100dvh;
   padding: 24px 16px 40px;
-  background: linear-gradient(150deg, #c91621, #78070e);
+  background: linear-gradient(150deg,#c91621,#78070e);
   color: white;
-  font-family: 'Be Vietnam Pro', sans-serif;
+  font-family: 'Be Vietnam Pro',sans-serif;
   text-align: center;
 }
 
 h1 {
   color: #ffe38a;
-  margin-bottom: 8px;
+  font-family: 'Baloo 2',cursive;
+  margin-bottom: 5px;
 }
 
 .description {
   font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: 24px;
+  line-height: 1.6;
+  margin-bottom: 22px;
 }
 
 .editor {
-  width: min(100%, 520px);
+  width: min(100%,520px);
   margin: auto;
 }
 
-/* Tỷ lệ stage khớp chính xác với SVG gốc: 595.5 x 842.25 */
 #photo-stage {
-  position: relative;
   width: 100%;
-  aspect-ratio: 595.5 / 842.25;
+  aspect-ratio: 12 / 17;
   overflow: hidden;
-  background: #290508;
   border-radius: 12px;
-  touch-action: pan-y;
+  background: #fff3dc;
 }
 
 #photo-canvas {
-  position: absolute;
-  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  z-index: 1;
-
-}
-
-#photo-frame {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
-  z-index: 2;
 }
 
 .upload-label {
   display: block;
   margin: 20px auto;
-  padding: 15px;
+  padding: 16px;
   width: 100%;
   border: 2px dashed #ffe38a;
   border-radius: 12px;
   color: #ffe38a;
-  font-weight: bold;
+  font-weight: 800;
   cursor: pointer;
 }
 
-input[type="file"] {
-  display: none;
-}
+input[type=file] { display:none; }
 
 .control {
   margin: 20px 0;
@@ -98,9 +76,9 @@ input[type="file"] {
 
 .control label {
   display: block;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
+  font-weight: 700;
   font-size: 14px;
-  font-weight: bold;
 }
 
 .control input {
@@ -112,15 +90,16 @@ button {
   border: none;
   border-radius: 30px;
   padding: 15px 22px;
-  font-size: 15px;
-  font-weight: bold;
+  font-family: 'Baloo 2',cursive;
+  font-size: 17px;
+  font-weight: 800;
   cursor: pointer;
 }
 
 .primary {
   width: 100%;
   margin-top: 18px;
-  background: linear-gradient(#fff0a3, #ffd65b);
+  background: linear-gradient(#fff0a3,#ffd65b);
   color: #921017;
 }
 
@@ -132,28 +111,9 @@ button {
 }
 
 #message {
-  font-size: 13px;
   color: #ffe38a;
+  font-size: 13px;
   margin-top: 15px;
-}
-
-/* HỆ THỐNG FONT OISHI */
-body,
-button,
-input,
-textarea,
-select {
-  font-family: 'Be Vietnam Pro', sans-serif;
-}
-
-h1,
-h2,
-h3,
-h4,
-.ar-cta,
-.checkin-button {
-  font-family: 'Baloo 2', cursive;
-  font-weight: 700;
 }
 </style>
 </head>
@@ -165,63 +125,34 @@ h4,
 <p class="description">
   Lưu giữ khoảnh khắc Tết vui cùng mascot Oishi!
   <br>
-  Tải ảnh AR của bạn để trang trí với khung Tết.
+  Tải ảnh AR của bạn để tạo thiệp Tết.
 </p>
 
 <div class="editor">
 
   <div id="photo-stage">
     <canvas id="photo-canvas"></canvas>
-
-    <img
-      id="photo-frame"
-      src="./assets/Oishi_Checkin_Frame_A_1080x1530.png"
-      alt="Khung Tết Oishi"
-    >
   </div>
 
   <label class="upload-label" for="photo-upload">
     ＋ CHỌN ẢNH AR CỦA BẠN
   </label>
 
-  <input
-    type="file"
-    id="photo-upload"
-    accept="image/*"
-  >
+  <input type="file" id="photo-upload" accept="image/*">
 
   <div class="control">
     <label for="zoom">Kích thước ảnh</label>
-    <input
-      type="range"
-      id="zoom"
-      min="1"
-      max="2.5"
-      step="0.01"
-      value="1"
-    >
+    <input type="range" id="zoom" min="1" max="2.5" step="0.01" value="1">
   </div>
 
   <div class="control">
     <label for="position-x">Vị trí ngang</label>
-    <input
-      type="range"
-      id="position-x"
-      min="0"
-      max="100"
-      value="50"
-    >
+    <input type="range" id="position-x" min="0" max="100" value="50">
   </div>
 
   <div class="control">
     <label for="position-y">Vị trí dọc</label>
-    <input
-      type="range"
-      id="position-y"
-      min="0"
-      max="100"
-      value="50"
-    >
+    <input type="range" id="position-y" min="0" max="100" value="50">
   </div>
 
   <button class="primary" id="save-button">
@@ -229,213 +160,314 @@ h4,
   </button>
 
   <button class="secondary" id="reset-button">
-    Đặt lại vị trí
+    ĐẶT LẠI VỊ TRÍ
   </button>
 
-  <p id="message">
-    Vui lòng chọn ảnh để bắt đầu.
-  </p>
+  <p id="message">Vui lòng chọn ảnh để bắt đầu.</p>
 
 </div>
 
 <script>
-const upload = document.getElementById("photo-upload");
 const canvas = document.getElementById("photo-canvas");
 const ctx = canvas.getContext("2d");
 
-const frame = document.getElementById("photo-frame");
-
+const upload = document.getElementById("photo-upload");
 const zoomInput = document.getElementById("zoom");
 const xInput = document.getElementById("position-x");
 const yInput = document.getElementById("position-y");
 
-const saveButton = document.getElementById("save-button");
-const resetButton = document.getElementById("reset-button");
 const message = document.getElementById("message");
 
-let photo = null;
-
-/*
-  SVG gốc có viewBox 595.5 x 842.25.
-  Giữ nguyên tỷ lệ này ở canvas xuất ảnh để frame không bị kéo méo.
-*/
 const OUTPUT_WIDTH = 1080;
 const OUTPUT_HEIGHT = 1530;
 
 canvas.width = OUTPUT_WIDTH;
 canvas.height = OUTPUT_HEIGHT;
 
-// Vẽ ảnh theo tỷ lệ, không làm méo ảnh.
-function drawCover(image) {
-  const width = canvas.width;
-  const height = canvas.height;
+let photo = null;
 
-  const zoom = Number(zoomInput.value);
-  const posX = Number(xInput.value) / 100;
-  const posY = Number(yInput.value) / 100;
-
-  const scale = Math.max(
-    width / image.width,
-    height / image.height
-  ) * zoom;
-
-  const drawWidth = image.width * scale;
-  const drawHeight = image.height * scale;
-
-  const maxX = Math.max(0, drawWidth - width);
-  const maxY = Math.max(0, drawHeight - height);
-
-  const offsetX = maxX * posX;
-  const offsetY = maxY * posY;
-
-  ctx.clearRect(0, 0, width, height);
-
-  ctx.drawImage(
-    image,
-    -offsetX,
-    -offsetY,
-    drawWidth,
-    drawHeight
-  );
+function roundRect(x,y,w,h,r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
 }
 
-// Ghép frame lên ảnh.
+// Hoa trang trí
+function drawFlower(x,y,r,color) {
+  ctx.save();
+  ctx.translate(x,y);
+
+  for(let i=0;i<5;i++) {
+    ctx.save();
+    ctx.rotate(i*Math.PI*2/5);
+    ctx.beginPath();
+    ctx.ellipse(0,-r*0.65,r*0.38,r*0.65,0,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+    ctx.strokeStyle="#9c3925";
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(0,0,r*0.23,0,Math.PI*2);
+  ctx.fillStyle="#ffd64d";
+  ctx.fill();
+  ctx.restore();
+}
+
+// Đèn lồng trang trí
+function drawLantern(x,y) {
+  ctx.save();
+  ctx.strokeStyle="#ffd45b";
+  ctx.lineWidth=5;
+
+  ctx.beginPath();
+  ctx.moveTo(x,y-45);
+  ctx.lineTo(x,y-15);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(x,y,32,42,0,0,Math.PI*2);
+  ctx.fillStyle="#ed321d";
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle="#ffda6a";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.ellipse(x,y,14,42,0,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x,y+42);
+  ctx.lineTo(x,y+62);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// Nền thiệp
+function drawBackground() {
+  const bg = ctx.createLinearGradient(0,0,1080,1530);
+  bg.addColorStop(0,"#d51b25");
+  bg.addColorStop(1,"#a90918");
+
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,1080,1530);
+
+  // Viền trang trí
+  ctx.strokeStyle="#f9d77c";
+  ctx.lineWidth=5;
+
+  roundRect(25,25,1030,1480,32);
+  ctx.stroke();
+
+  // Họa tiết góc
+  drawFlower(65,65,22,"#ffabc0");
+  drawFlower(1015,65,22,"#ffd85c");
+  drawFlower(65,1460,22,"#ffd85c");
+  drawFlower(1015,1460,22,"#ffabc0");
+
+  // Nền vùng ảnh
+  ctx.fillStyle="#fff3dc";
+  roundRect(65,285,950,1010,28);
+  ctx.fill();
+
+  // Viền vùng ảnh
+  ctx.strokeStyle="#e8b95b";
+  ctx.lineWidth=7;
+  roundRect(65,285,950,1010,28);
+  ctx.stroke();
+}
+
+// Vẽ ảnh người dùng
+function drawPhoto() {
+  if(!photo) {
+    ctx.save();
+    ctx.fillStyle="#ead7b7";
+    roundRect(90,310,900,960,18);
+    ctx.fill();
+
+    ctx.fillStyle="#886e50";
+    ctx.textAlign="center";
+    ctx.font="bold 38px Be Vietnam Pro";
+    ctx.fillText("ẢNH AR CỦA BẠN",540,760);
+
+    ctx.font="25px Be Vietnam Pro";
+    ctx.fillText("Tải ảnh để bắt đầu check-in",540,810);
+    ctx.restore();
+    return;
+  }
+
+  const x=90, y=310, w=900, h=960;
+
+  const zoom=Number(zoomInput.value);
+  const px=Number(xInput.value)/100;
+  const py=Number(yInput.value)/100;
+
+  const scale=Math.max(w/photo.width,h/photo.height)*zoom;
+  const dw=photo.width*scale;
+  const dh=photo.height*scale;
+
+  const ox=(dw-w)*px;
+  const oy=(dh-h)*py;
+
+  ctx.save();
+  roundRect(x,y,w,h,18);
+  ctx.clip();
+
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality="high";
+
+  ctx.drawImage(photo,x-ox,y-oy,dw,dh);
+  ctx.restore();
+}
+
+// Nội dung thiệp
+function drawHeader() {
+  ctx.textAlign="center";
+
+  // Logo chữ tạm thời
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.25)";
+  ctx.shadowBlur=8;
+  ctx.shadowOffsetY=4;
+
+  ctx.font="800 100px Baloo 2";
+  ctx.lineWidth=12;
+  ctx.strokeStyle="white";
+  ctx.strokeText("Oishi",540,125);
+  ctx.fillStyle="#ed2029";
+  ctx.fillText("Oishi",540,125);
+  ctx.restore();
+
+  ctx.font="800 54px Baloo 2";
+  ctx.fillStyle="#ffe27b";
+  ctx.fillText("TẾT ĐINH MÙI 2027",540,195);
+
+  ctx.font="700 35px Baloo 2";
+  ctx.fillStyle="#ffffff";
+  ctx.fillText("VUI CÙNG OISHI",540,245);
+
+  drawLantern(125,190);
+  drawLantern(955,190);
+}
+
+function drawFooter() {
+  // Chân thiệp
+  ctx.textAlign="center";
+
+  ctx.font="800 48px Baloo 2";
+  ctx.fillStyle="#ffe27b";
+  ctx.fillText("XUÂN VUI – LỘC ĐẦY",540,1375);
+
+  ctx.font="500 25px Be Vietnam Pro";
+  ctx.fillStyle="#ffffff";
+  ctx.fillText("Chúc bạn một năm mới tràn ngập niềm vui!",540,1425);
+
+  // Hoa trang trí
+  drawFlower(125,1400,22,"#ffabc0");
+  drawFlower(955,1400,22,"#ffd85c");
+}
+
+// Render toàn bộ thiệp
 function render() {
-  if (!photo || !frame.complete || !frame.naturalWidth) {
-    return;
-  }
+  ctx.clearRect(0,0,OUTPUT_WIDTH,OUTPUT_HEIGHT);
 
-  drawCover(photo);
-
-  ctx.drawImage(
-    frame,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
+  drawBackground();
+  drawPhoto();
+  drawHeader();
+  drawFooter();
 }
 
-// Tải ảnh người dùng.
-upload.addEventListener("change", function(event) {
-  const file = event.target.files[0];
+// Tải ảnh
+upload.addEventListener("change",event=>{
+  const file=event.target.files[0];
+  if(!file) return;
 
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    message.textContent = "File không phải hình ảnh.";
+  if(!file.type.startsWith("image/")) {
+    message.textContent="File không hợp lệ.";
     return;
   }
 
-  const reader = new FileReader();
+  if(photo && photo.src.startsWith("blob:")) {
+    URL.revokeObjectURL(photo.src);
+  }
 
-  reader.onload = function(e) {
-    const image = new Image();
+  const url=URL.createObjectURL(file);
+  const img=new Image();
 
-    image.onload = function() {
-      photo = image;
-
-      zoomInput.value = 1;
-      xInput.value = 50;
-      yInput.value = 50;
-
-      render();
-
-      message.textContent =
-        "Đã tải ảnh. Hãy điều chỉnh bố cục nếu cần.";
-    };
-
-    image.onerror = function() {
-      message.textContent = "Không đọc được ảnh.";
-    };
-
-    image.src = e.target.result;
+  img.onload=()=>{
+    photo=img;
+    zoomInput.value=1;
+    xInput.value=50;
+    yInput.value=50;
+    render();
+    message.textContent="Đã tải ảnh thành công!";
   };
 
-  reader.readAsDataURL(file);
+  img.onerror=()=>{
+    URL.revokeObjectURL(url);
+    message.textContent="Không thể đọc ảnh.";
+  };
+
+  img.src=url;
 });
 
-// Điều chỉnh ảnh.
-[zoomInput, xInput, yInput].forEach(input => {
-  input.addEventListener("input", render);
+// Điều chỉnh ảnh
+[zoomInput,xInput,yInput].forEach(input=>{
+  input.addEventListener("input",render);
 });
 
-frame.addEventListener("load", () => {
-  console.log("OISHI frame loaded:", frame.naturalWidth, frame.naturalHeight);
+// Đặt lại
+document.getElementById("reset-button").addEventListener("click",()=>{
+  zoomInput.value=1;
+  xInput.value=50;
+  yInput.value=50;
   render();
 });
 
-frame.addEventListener("error", () => {
-  message.textContent =
-    "Không tải được frame. Kiểm tra tên file và thư mục assets.";
-});
-
-// Kiểm tra trường hợp ảnh đã tải trước khi đăng ký sự kiện.
-if (frame.complete && frame.naturalWidth > 0) {
-  render();
-}
-
-// Đặt lại.
-resetButton.addEventListener("click", () => {
-  zoomInput.value = 1;
-  xInput.value = 50;
-  yInput.value = 50;
-  render();
-});
-
-// Xuất ảnh.
-saveButton.addEventListener("click", async () => {
-  if (!photo) {
-    message.textContent = "Bạn cần chọn ảnh AR trước.";
+// Tải PNG
+document.getElementById("save-button").addEventListener("click",()=>{
+  if(!photo) {
+    message.textContent="Bạn cần chọn ảnh AR trước.";
     return;
   }
 
   render();
 
-  canvas.toBlob(async (blob) => {
-    if (!blob) {
-      message.textContent = "Không thể tạo ảnh.";
+  canvas.toBlob(blob=>{
+    if(!blob) {
+      message.textContent="Không thể tạo ảnh.";
       return;
     }
 
-    const file = new File(
-      [blob],
-      "Oishi-Checkin.png",
-      { type: "image/png" }
-    );
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
 
-    try {
-      if (
-        navigator.canShare &&
-        navigator.share &&
-        navigator.canShare({ files: [file] })
-      ) {
-        await navigator.share({
-          files: [file],
-          title: "Oishi Tết Check-in",
-          text: "Vui Tết cùng Oishi!"
-        });
-      } else {
-        const url = URL.createObjectURL(blob);
+    link.href=url;
+    link.download="Oishi-Tet-Checkin-2027.png";
+    link.click();
 
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "Oishi-Checkin.png";
-        link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
 
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        message.textContent =
-          "Đã xuất ảnh. Hãy lưu ảnh về thiết bị.";
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        message.textContent =
-          "Không thể chia sẻ ảnh. Hãy thử lại.";
-      }
-    }
-  }, "image/png");
+    message.textContent="Đã tạo ảnh check-in 1080 × 1530!";
+  },"image/png");
 });
+
+// Khởi tạo
+document.fonts.ready.then(render);
+render();
 </script>
 
 </body>
