@@ -41,19 +41,24 @@ h1 {
   margin: auto;
 }
 
+
 #photo-stage {
+  position: relative;
   width: 100%;
-  aspect-ratio: 12 / 17;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 12px;
-  background: #fff3dc;
+  background: #c91621;
 }
 
 #photo-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
+
 
 .upload-label {
   display: block;
@@ -178,217 +183,181 @@ const yInput = document.getElementById("position-y");
 
 const message = document.getElementById("message");
 
+canvas.width = OUTPUT_WIDTH;
+canvas.height = OUTPUT_HEIGHT;
+
+
+let photo = null;
+
+// Artwork Oishi
+const frameImage = new Image();
+frameImage.src =
+  "./assets/oishi-checkin-artwork-frame-1080x1440.png";
+
+// Kích thước xuất ảnh
 const OUTPUT_WIDTH = 1080;
-const OUTPUT_HEIGHT = 1530;
+const OUTPUT_HEIGHT = 1440;
 
 canvas.width = OUTPUT_WIDTH;
 canvas.height = OUTPUT_HEIGHT;
 
-let photo = null;
+// Vùng ảnh trong suốt của artwork
+// Tọa độ đã căn theo file PNG 1080 x 1440
+const PHOTO_AREA = {
+  x: 157,
+  y: 315,
+  width: 734,
+  height: 766,
+  radius: 45
+};
 
-function roundRect(x,y,w,h,r) {
+// Hàm tạo vùng bo góc
+function roundRect(x, y, w, h, r) {
   ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.lineTo(x+w-r,y);
-  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-  ctx.lineTo(x+w,y+h-r);
-  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  ctx.lineTo(x+r,y+h);
-  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-  ctx.lineTo(x,y+r);
-  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.roundRect(x, y, w, h, r);
   ctx.closePath();
 }
 
-// Hoa trang trí
-function drawFlower(x,y,r,color) {
-  ctx.save();
-  ctx.translate(x,y);
-
-  for(let i=0;i<5;i++) {
-    ctx.save();
-    ctx.rotate(i*Math.PI*2/5);
-    ctx.beginPath();
-    ctx.ellipse(0,-r*0.65,r*0.38,r*0.65,0,0,Math.PI*2);
-    ctx.fillStyle=color;
-    ctx.fill();
-    ctx.strokeStyle="#9c3925";
-    ctx.lineWidth=2;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  ctx.beginPath();
-  ctx.arc(0,0,r*0.23,0,Math.PI*2);
-  ctx.fillStyle="#ffd64d";
-  ctx.fill();
-  ctx.restore();
-}
-
-// Đèn lồng trang trí
-function drawLantern(x,y) {
-  ctx.save();
-  ctx.strokeStyle="#ffd45b";
-  ctx.lineWidth=5;
-
-  ctx.beginPath();
-  ctx.moveTo(x,y-45);
-  ctx.lineTo(x,y-15);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.ellipse(x,y,32,42,0,0,Math.PI*2);
-  ctx.fillStyle="#ed321d";
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.strokeStyle="#ffda6a";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.ellipse(x,y,14,42,0,0,Math.PI*2);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(x,y+42);
-  ctx.lineTo(x,y+62);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-// Nền thiệp
-function drawBackground() {
-  const bg = ctx.createLinearGradient(0,0,1080,1530);
-  bg.addColorStop(0,"#d51b25");
-  bg.addColorStop(1,"#a90918");
-
-  ctx.fillStyle=bg;
-  ctx.fillRect(0,0,1080,1530);
-
-  // Viền trang trí
-  ctx.strokeStyle="#f9d77c";
-  ctx.lineWidth=5;
-
-  roundRect(25,25,1030,1480,32);
-  ctx.stroke();
-
-  // Họa tiết góc
-  drawFlower(65,65,22,"#ffabc0");
-  drawFlower(1015,65,22,"#ffd85c");
-  drawFlower(65,1460,22,"#ffd85c");
-  drawFlower(1015,1460,22,"#ffabc0");
-
-  // Nền vùng ảnh
-  ctx.fillStyle="#fff3dc";
-  roundRect(65,285,950,1010,28);
-  ctx.fill();
-
-  // Viền vùng ảnh
-  ctx.strokeStyle="#e8b95b";
-  ctx.lineWidth=7;
-  roundRect(65,285,950,1010,28);
-  ctx.stroke();
-}
-
-// Vẽ ảnh người dùng
+// Vẽ ảnh AR vào đúng vùng cửa sổ
 function drawPhoto() {
-  if(!photo) {
-    ctx.save();
-    ctx.fillStyle="#ead7b7";
-    roundRect(90,310,900,960,18);
-    ctx.fill();
+  const area = PHOTO_AREA;
 
-    ctx.fillStyle="#886e50";
-    ctx.textAlign="center";
-    ctx.font="bold 38px Be Vietnam Pro";
-    ctx.fillText("ẢNH AR CỦA BẠN",540,760);
+  ctx.save();
 
-    ctx.font="25px Be Vietnam Pro";
-    ctx.fillText("Tải ảnh để bắt đầu check-in",540,810);
+  // Nền dự phòng khi chưa có ảnh
+  ctx.fillStyle = "#ead7b7";
+
+  roundRect(
+    area.x,
+    area.y,
+    area.width,
+    area.height,
+    area.radius
+  );
+
+  ctx.fill();
+
+  if (!photo) {
+    ctx.fillStyle = "#886e50";
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 36px sans-serif";
+
+    ctx.fillText(
+      "ẢNH AR CỦA BẠN",
+      OUTPUT_WIDTH / 2,
+      680
+    );
+
+    ctx.font = "24px sans-serif";
+
+    ctx.fillText(
+      "Tải ảnh để bắt đầu check-in",
+      OUTPUT_WIDTH / 2,
+      725
+    );
+
     ctx.restore();
     return;
   }
 
-  const x=90, y=310, w=900, h=960;
+  // Giới hạn ảnh trong vùng cửa sổ
+  roundRect(
+    area.x,
+    area.y,
+    area.width,
+    area.height,
+    area.radius
+  );
 
-  const zoom=Number(zoomInput.value);
-  const px=Number(xInput.value)/100;
-  const py=Number(yInput.value)/100;
-
-  const scale=Math.max(w/photo.width,h/photo.height)*zoom;
-  const dw=photo.width*scale;
-  const dh=photo.height*scale;
-
-  const ox=(dw-w)*px;
-  const oy=(dh-h)*py;
-
-  ctx.save();
-  roundRect(x,y,w,h,18);
   ctx.clip();
 
-  ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality="high";
+  const zoom = Number(zoomInput.value);
+  const posX = Number(xInput.value) / 100;
+  const posY = Number(yInput.value) / 100;
 
-  ctx.drawImage(photo,x-ox,y-oy,dw,dh);
+  // Tính tỷ lệ ảnh
+  const scale = Math.max(
+    area.width / photo.width,
+    area.height / photo.height
+  ) * zoom;
+
+  const drawWidth = photo.width * scale;
+  const drawHeight = photo.height * scale;
+
+  const maxX = Math.max(
+    0,
+    drawWidth - area.width
+  );
+
+  const maxY = Math.max(
+    0,
+    drawHeight - area.height
+  );
+
+  const offsetX = maxX * posX;
+  const offsetY = maxY * posY;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  ctx.drawImage(
+    photo,
+    area.x - offsetX,
+    area.y - offsetY,
+    drawWidth,
+    drawHeight
+  );
+
   ctx.restore();
-}
-
-// Nội dung thiệp
-function drawHeader() {
-  ctx.textAlign="center";
-
-  // Logo chữ tạm thời
-  ctx.save();
-  ctx.shadowColor="rgba(0,0,0,.25)";
-  ctx.shadowBlur=8;
-  ctx.shadowOffsetY=4;
-
-  ctx.font="800 100px Baloo 2";
-  ctx.lineWidth=12;
-  ctx.strokeStyle="white";
-  ctx.strokeText("Oishi",540,125);
-  ctx.fillStyle="#ed2029";
-  ctx.fillText("Oishi",540,125);
-  ctx.restore();
-
-  ctx.font="800 54px Baloo 2";
-  ctx.fillStyle="#ffe27b";
-  ctx.fillText("TẾT ĐINH MÙI 2027",540,195);
-
-  ctx.font="700 35px Baloo 2";
-  ctx.fillStyle="#ffffff";
-  ctx.fillText("VUI CÙNG OISHI",540,245);
-
-  drawLantern(125,190);
-  drawLantern(955,190);
-}
-
-function drawFooter() {
-  // Chân thiệp
-  ctx.textAlign="center";
-
-  ctx.font="800 48px Baloo 2";
-  ctx.fillStyle="#ffe27b";
-  ctx.fillText("XUÂN VUI – LỘC ĐẦY",540,1375);
-
-  ctx.font="500 25px Be Vietnam Pro";
-  ctx.fillStyle="#ffffff";
-  ctx.fillText("Chúc bạn một năm mới tràn ngập niềm vui!",540,1425);
-
-  // Hoa trang trí
-  drawFlower(125,1400,22,"#ffabc0");
-  drawFlower(955,1400,22,"#ffd85c");
 }
 
 // Render toàn bộ thiệp
 function render() {
-  ctx.clearRect(0,0,OUTPUT_WIDTH,OUTPUT_HEIGHT);
+  ctx.clearRect(
+    0,
+    0,
+    OUTPUT_WIDTH,
+    OUTPUT_HEIGHT
+  );
 
-  drawBackground();
+  // Lớp nền
+  ctx.fillStyle = "#b90e1b";
+  ctx.fillRect(
+    0,
+    0,
+    OUTPUT_WIDTH,
+    OUTPUT_HEIGHT
+  );
+
+  // Lớp 1: Ảnh AR
   drawPhoto();
-  drawHeader();
-  drawFooter();
+
+  // Lớp 2: Artwork Oishi
+  if (
+    frameImage.complete &&
+    frameImage.naturalWidth > 0
+  ) {
+    ctx.drawImage(
+      frameImage,
+      0,
+      0,
+      OUTPUT_WIDTH,
+      OUTPUT_HEIGHT
+    );
+  }
 }
+
+// Khi artwork tải xong
+frameImage.onload = () => {
+  render();
+};
+
+frameImage.onerror = () => {
+  message.textContent =
+    "Không tải được artwork. Hãy kiểm tra thư mục assets.";
+};
+
 
 // Tải ảnh
 upload.addEventListener("change",event=>{
