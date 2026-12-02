@@ -60,6 +60,8 @@ h1 {
   display: block;
   width: 100%;
   height: 100%;
+  z-index: 1;
+
 }
 
 #photo-frame {
@@ -70,6 +72,7 @@ h1 {
   height: 100%;
   object-fit: fill;
   pointer-events: none;
+  z-index: 2;
 }
 
 .upload-label {
@@ -172,7 +175,7 @@ h4,
 
     <img
       id="photo-frame"
-      src="./assets/khung-oishi-frame-only-1080x1530"
+      src="./assets/khung-oishi-frame-only-1080x1530.png"
       alt="Khung Tết Oishi"
     >
   </div>
@@ -357,13 +360,20 @@ upload.addEventListener("change", function(event) {
   input.addEventListener("input", render);
 });
 
-// Frame tải xong.
-frame.addEventListener("load", render);
+frame.addEventListener("load", () => {
+  console.log("OISHI frame loaded:", frame.naturalWidth, frame.naturalHeight);
+  render();
+});
 
 frame.addEventListener("error", () => {
   message.textContent =
-    "Không tải được frame. Kiểm tra thư mục assets.";
+    "Không tải được frame. Kiểm tra tên file và thư mục assets.";
 });
+
+// Kiểm tra trường hợp ảnh đã tải trước khi đăng ký sự kiện.
+if (frame.complete && frame.naturalWidth > 0) {
+  render();
+}
 
 // Đặt lại.
 resetButton.addEventListener("click", () => {
