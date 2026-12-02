@@ -173,19 +173,18 @@ button {
 </div>
 
 <script>
+const OUTPUT_WIDTH = 1080;
+const OUTPUT_HEIGHT = 1440;
 const canvas = document.getElementById("photo-canvas");
 const ctx = canvas.getContext("2d");
-
+canvas.width = OUTPUT_WIDTH;
+canvas.height = OUTPUT_HEIGHT;
 const upload = document.getElementById("photo-upload");
 const zoomInput = document.getElementById("zoom");
 const xInput = document.getElementById("position-x");
 const yInput = document.getElementById("position-y");
 
 const message = document.getElementById("message");
-
-canvas.width = OUTPUT_WIDTH;
-canvas.height = OUTPUT_HEIGHT;
-
 
 let photo = null;
 
@@ -195,12 +194,6 @@ frameImage.src =
   "./assets/oishi-checkin-artwork-frame-1080x1440.png";
 
 // Kích thước xuất ảnh
-const OUTPUT_WIDTH = 1080;
-const OUTPUT_HEIGHT = 1440;
-
-canvas.width = OUTPUT_WIDTH;
-canvas.height = OUTPUT_HEIGHT;
-
 // Vùng ảnh trong suốt của artwork
 // Tọa độ đã căn theo file PNG 1080 x 1440
 const PHOTO_AREA = {
