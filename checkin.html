@@ -172,7 +172,7 @@ h4,
 
     <img
       id="photo-frame"
-      src="./assets/khung-oishi-ar.svg"
+      src="./assets/khung-oishi-frame-only-1080x1530"
       alt="Khung Tết Oishi"
     >
   </div>
@@ -257,9 +257,7 @@ let photo = null;
   Giữ nguyên tỷ lệ này ở canvas xuất ảnh để frame không bị kéo méo.
 */
 const OUTPUT_WIDTH = 1080;
-const OUTPUT_HEIGHT = Math.round(
-  OUTPUT_WIDTH * 842.25 / 595.5
-);
+const OUTPUT_HEIGHT = 1530;
 
 canvas.width = OUTPUT_WIDTH;
 canvas.height = OUTPUT_HEIGHT;
