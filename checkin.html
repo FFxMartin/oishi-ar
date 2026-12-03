@@ -188,10 +188,15 @@ const message = document.getElementById("message");
 
 let photo = null;
 
-// Artwork Oishi
+// Artwork khi chưa upload ảnh
+const previewImage = new Image();
+previewImage.src =
+  "./assets/oishi-checkin-preview.png";
+
+// Artwork chỉ chứa viền và họa tiết
 const frameImage = new Image();
 frameImage.src =
-  "./assets/Oishi Tết 2027 Festive Frame.png";
+  "./Vietnamese New Year Transparent Framessets/oishi-checkin-overlay.png";
 
 // Kích thước xuất ảnh
 // Vùng ảnh trong suốt của artwork
@@ -321,7 +326,53 @@ function render() {
     0,
     OUTPUT_WIDTH,
     OUTPUT_HEIGHT
+  );function render() {
+
+  ctx.clearRect(
+    0,
+    0,
+    OUTPUT_WIDTH,
+    OUTPUT_HEIGHT
   );
+
+  // TRẠNG THÁI 1: CHƯA UPLOAD ẢNH
+  if (!photo) {
+
+    if (
+      previewImage.complete &&
+      previewImage.naturalWidth > 0
+    ) {
+      ctx.drawImage(
+        previewImage,
+        0,
+        0,
+        OUTPUT_WIDTH,
+        OUTPUT_HEIGHT
+      );
+    }
+
+    return;
+  }
+
+  // TRẠNG THÁI 2: ĐÃ UPLOAD ẢNH
+
+  // Bước 1: Vẽ ảnh người dùng
+  drawPhoto();
+
+  // Bước 2: Đặt viền Oishi lên trên
+  if (
+    frameImage.complete &&
+    frameImage.naturalWidth > 0
+  ) {
+    ctx.drawImage(
+      frameImage,
+      0,
+      0,
+      OUTPUT_WIDTH,
+      OUTPUT_HEIGHT
+    );
+  }
+}
 
   // Lớp 1: Ảnh AR
   drawPhoto();
@@ -342,13 +393,17 @@ function render() {
 }
 
 // Khi artwork tải xong
-frameImage.onload = () => {
-  render();
+previewImage.onload = render;
+frameImage.onload = render;
+
+previewImage.onerror = () => {
+  message.textContent =
+    "Không tải được ảnh preview Oishi.";
 };
 
 frameImage.onerror = () => {
   message.textContent =
-    "Không tải được artwork. Hãy kiểm tra thư mục assets.";
+    "Không tải được viền Oishi. Kiểm tra file overlay.";
 };
 
 
